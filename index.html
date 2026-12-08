@@ -1,134 +1,107 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="117h4ck0 — notes on cybersecurity, Linux and security research."
-    />
-    <title>117h4ck0 — notes on breaking and fixing things</title>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <header>
-      <div class="wrap">
-        <nav>
-          <a class="logo" href="index.html"
-            ><span class="prompt">~/</span>117h4ck0</a
-          >
-          <div class="links">
-            <a href="blogs/index.html">writing</a>
-            <a href="notes/index.html">notes</a>
-            <a href="#about">about</a>
-            <button class="theme" id="theme" aria-label="Toggle theme">
-              [dark]
-            </button>
-          </div>
-        </nav>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="117h4ck0 — notes on cybersecurity, Linux and security research." />
+<title>117h4ck0 — notes on breaking and fixing things</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/style.css" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><span class="prompt">~/</span>117h4ck0</a>
+      <div class="links">
+        <a href="blogs/index.html">writing</a>
+        <a href="notes/index.html">notes</a>
+        <a href="#about">about</a>
+        <button class="theme" id="theme" aria-label="Toggle theme">[dark]</button>
       </div>
-    </header>
+    </nav>
+  </div>
+</header>
 
-    <main>
-      <div class="wrap">
-        <section class="hero">
-          <div class="kicker mono">cybersecurity / linux / programming</div>
-          <h1>I break things to find out<br />how they're actually built.</h1>
-          <p>
-            I'm 117h4ck0 — a security researcher who spends a lot of free time
-            poking at websites that probably shouldn't be poked at. This is
-            where I write up what I find, in plain language, after it's been
-            reported and fixed.
-          </p>
-        </section>
+<main>
+  <div class="wrap">
 
-        <section>
-          <div class="section-label">writing</div>
-          <div class="post-list">
-            <article class="post">
-              <div class="post-main">
-                <a href="blogs/xss-sso-login.html"
-                  >The login page that would've logged your password too</a
-                >
-                <p class="post-desc">
-                  A reflected XSS on IIT Kharagpur's ERP SSO login page — real
-                  target, real fix, real CERT-In acknowledgement.
-                </p>
-              </div>
-              <div class="post-meta">28 Nov 2026 · 7 min</div>
-            </article>
-            <article class="post">
-              <div class="post-main">
-                <a href="blogs/sql-injection.html"
-                  >A single quote mark and a government admin panel</a
-                >
-                <p class="post-desc">
-                  An old, boring bug — SQL injection — turned up on a live
-                  Indian government site and handed over admin credentials in
-                  plain text.
-                </p>
-              </div>
-              <div class="post-meta">06 Oct 2026 · 10 min</div>
-            </article>
-            <article class="post">
-              <div class="post-main">
-                <a href="blogs/api-exposure.html"
-                  >An API that never asked who I was</a
-                >
-                <p class="post-desc">
-                  Another government portal, another basic mistake — API
-                  endpoints that read, wrote and deleted data with zero
-                  authentication.
-                </p>
-              </div>
-              <div class="post-meta">11 Oct 2026 · 6 min</div>
-            </article>
+    <section class="hero">
+      <div class="kicker mono">cybersecurity / linux / programming</div>
+      <h1>I break things to find out<br />how they're actually built.</h1>
+      <p>
+        I'm 117h4ck0 — a security researcher who spends a lot of free time
+        poking at websites that probably shouldn't be poked at. This is where
+        I write up what I find, in plain language, after it's been reported
+        and fixed.
+      </p>
+    </section>
+
+    <section>
+      <div class="section-label">writing</div>
+      <div class="post-list">
+        <article class="post">
+          <div class="post-main">
+            <a href="blogs/xss-sso-login.html">The login page that would've logged your password too</a>
+            <p class="post-desc">A reflected XSS on IIT Kharagpur's ERP SSO login page — real target, real fix, real CERT-In acknowledgement.</p>
           </div>
-          <p style="margin-top: 18px">
-            <a href="blogs/index.html">→ all writing</a>
-          </p>
-        </section>
-
-        <section class="about" id="about">
-          <div class="section-label">about</div>
-          <h2 style="margin-top: 0">Hi, I'm 117h4ck0.</h2>
-          <p>
-            I'm a security enthusiast interested in how software actually works
-            under the hood — and how it breaks. Most of my time goes into
-            vulnerability research on web applications, usually Indian
-            government and institutional portals, and reporting what I find to
-            CERT-In or the organisation directly.
-          </p>
-          <p>
-            I started this blog to write those findings up properly: what I
-            noticed, how I tested it, and what it says about the bigger picture.
-            No leaked credentials, no live targets — just the story, after the
-            fact.
-          </p>
-          <div class="socials">
-            <a href="https://github.com/lithack0" target="_blank" rel="noopener"
-              >github</a
-            >
-            <a
-              href="https://www.linkedin.com/in/vikas-verma-64153920b/"
-              target="_blank"
-              rel="noopener"
-              >linkedin</a
-            >
-            <a href="mailto:lithack0@gmail.com">email</a>
+          <div class="post-meta">28 Nov 2026 · 7 min</div>
+        </article>
+        <article class="post">
+          <div class="post-main">
+            <a href="blogs/sql-injection.html">A single quote mark and a government admin panel</a>
+            <p class="post-desc">An old, boring bug — SQL injection — turned up on a live Indian government site and handed over admin credentials in plain text.</p>
           </div>
-        </section>
+          <div class="post-meta">06 Oct 2026 · 10 min</div>
+        </article>
+        <article class="post">
+          <div class="post-main">
+            <a href="blogs/api-exposure.html">An API that never asked who I was</a>
+            <p class="post-desc">Another government portal, another basic mistake — API endpoints that read, wrote and deleted data with zero authentication.</p>
+          </div>
+          <div class="post-meta">11 Oct 2026 · 6 min</div>
+        </article>
       </div>
-    </main>
+      <p style="margin-top:18px;"><a href="blogs/index.html">→ all writing</a></p>
+    </section>
 
-    <footer>
-      <div class="wrap foot">
-        <span>© 2026 117h4ck0</span>
-        <span>made with curiosity.</span>
+    <section class="about" id="about">
+      <div class="section-label">about</div>
+      <h2 style="margin-top:0;">Hi, I'm 117h4ck0.</h2>
+      <p>
+        I'm a security enthusiast interested in how software actually works
+        under the hood — and how it breaks. Most of my time goes into
+        vulnerability research on web applications, usually Indian government
+        and institutional portals, and reporting what I find to CERT-In or
+        the organisation directly.
+      </p>
+      <p>
+        I started this blog to write those findings up properly: what I
+        noticed, how I tested it, and what it says about the bigger picture.
+        No leaked credentials, no live targets — just the story, after the
+        fact.
+      </p>
+      <div class="socials">
+        <a href="https://github.com/lithack0" target="_blank" rel="noopener">github</a>
+        <a href="https://www.linkedin.com/in/vikas-verma-64153920b/" target="_blank" rel="noopener">linkedin</a>
+        <a href="mailto:lithack0@gmail.com">email</a>
       </div>
-    </footer>
+    </section>
 
-    <script src="assets/js/main.js"></script>
-  </body>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 117h4ck0</span>
+    <span>made with curiosity.</span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
 </html>
