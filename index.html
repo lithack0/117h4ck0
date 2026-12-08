@@ -1,172 +1,97 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="LitHack — cybersecurity, Linux, programming and security research notes."
-    />
-    <title>LitHack — Cybersecurity Notes</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  </head>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="117h4ck0 — notes on cybersecurity, Linux and security research." />
+<title>117h4ck0 — notes on breaking and fixing things</title>
+<link rel="stylesheet" href="assets/css/style.css" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+</head>
+<body>
 
-  <body>
-    <div class="progress" id="progress"></div>
-
-    <header id="header">
-      <div class="wrap">
-        <nav>
-          <a class="logo" href="index.html"
-            ><span class="dot"></span>117h4ck0.</a
-          >
-          <div class="links">
-            <a href="blogs/index.html">Writing</a>
-            <a href="notes/index.html">Notes & Thoughts</a>
-            <a href="#about">About</a>
-            <button
-              class="theme"
-              id="theme"
-              aria-label="Switch to dark mode"
-              title="Switch to dark mode"
-            >
-              <span class="theme-icon moon">☾</span>
-              <span class="theme-icon sun">☼</span>
-            </button>
-          </div>
-        </nav>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><span class="prompt">~/</span>117h4ck0</a>
+      <div class="links">
+        <a href="blogs/index.html">writing</a>
+        <a href="notes/index.html">notes</a>
+        <a href="#about">about</a>
+        <button class="theme" id="theme" aria-label="Toggle theme">[dark]</button>
       </div>
-    </header>
+    </nav>
+  </div>
+</header>
 
-    <main>
-      <div class="wrap">
-        <section class="hero">
-          <div>
-            <div class="kicker">Cybersecurity / Linux / Programming</div>
-            <h1>Altering the<br /><em>miracle.</em></h1>
-            <p>
-              I'm <strong>117h4ck0</strong>. This is my corner of the internet
-              where I write about cybersecurity, programming, Linux, technology,
-              security research and things I'm curious about.
-            </p>
+<main>
+  <div class="wrap">
 
-            <div class="pills">
-              <a class="pill primary" href="blogs/index.html"
-                >Explore writing ↓</a
-              >
-              <a class="pill" href="#about">About me</a>
-            </div>
+    <section class="hero">
+      <div class="kicker mono">cybersecurity / linux / programming</div>
+      <h1>I break things to find out<br />how they're actually built.</h1>
+      <p>
+        I'm 117h4ck0 — a security researcher who spends a lot of free time
+        poking at websites that probably shouldn't be poked at. This is where
+        I write up what I find, in plain language, after it's been reported
+        and fixed.
+      </p>
+    </section>
+
+    <section>
+      <div class="section-label">writing</div>
+      <div class="post-list">
+        <article class="post">
+          <div class="post-main">
+            <a href="blogs/sql-injection.html">A single quote mark and a government admin panel</a>
+            <p class="post-desc">An old, boring bug — SQL injection — turned up on a live Indian government site and handed over admin credentials in plain text.</p>
           </div>
-
-          <aside class="note">
-            <strong>Currently thinking about</strong>
-            <p>Understanding how software works underneath the surface.</p>
-          </aside>
-        </section>
-
-        <section id="writing">
-          <div class="head">
-            <div>
-              <div class="label">Writing</div>
-              <h2 class="title">Recent writtings</h2>
-            </div>
-            <a class="count link-count" href="blogs/index.html">VIEW ALL →</a>
+          <div class="post-meta">06 Oct 2026 · 10 min</div>
+        </article>
+        <article class="post">
+          <div class="post-main">
+            <a href="blogs/api-exposure.html">An API that never asked who I was</a>
+            <p class="post-desc">Another government portal, another basic mistake — API endpoints that read, wrote and deleted data with zero authentication.</p>
           </div>
-
-          <div class="post-list">
-            <article class="post">
-              <span class="num">01</span>
-              <div>
-                <h3>
-                  <a href="blogs/sql_gov.html"
-                    >Old school SQL injection, a quote to government portal's
-                    admin access</a
-                  >
-                </h3>
-                <p class="desc">
-                  found a sql injection vulnerability in a top indian gov
-                  website, and able to access the admin panel.
-                </p>
-                <div class="meta">
-                  <span class="tag">Web</span><span>06 OCT 2026</span
-                  ><span>10 MIN</span>
-                </div>
-              </div>
-              <span class="arrow">↗</span>
-            </article>
-          </div>
-          <div class="post-list">
-            <article class="post">
-              <span class="num">02</span>
-              <div>
-                <h3>
-                  <a href="blogs/api.html"
-                    >Api exposed without auth; Another gov portal hack</a
-                  >
-                </h3>
-                <p class="desc">
-                  unauth api exposed on a government portal, allowing me to access sensitive data and perform actions without proper authorization.
-                </p>
-                <div class="meta">
-                  <span class="tag">Web</span><span>11 OCT 2026</span
-                  ><span>06 MIN</span>
-                </div>
-              </div>
-              <span class="arrow">↗</span>
-            </article>
-          </div>
-        </section>
-
-        <section class="about" id="about">
-          <div>
-            <div class="label">About</div>
-            <h2>A little<br />about me.</h2>
-          </div>
-
-          <div>
-            <p>
-              I'm a security enthusiast interested in understanding how software
-              works underneath the surface.
-            </p>
-            <p>
-              I use this space as a blog — documenting things I breaks, concepts
-              I learn, technical experiments and ideas worth revisiting.
-            </p>
-
-            <div class="socials">
-              <a
-                href="https://github.com/lithack0"
-                target="_blank"
-                rel="noopener"
-                >GITHUB ↗</a
-              >
-              <a
-                href="https://www.linkedin.com/in/vikas-verma-64153920b/"
-                target="_blank"
-                rel="noopener"
-                >LINKEDIN ↗</a
-              >
-              <a href="mailto:lithack0@gmail.com">EMAIL ↗</a>
-            </div>
-          </div>
-        </section>
+          <div class="post-meta">11 Oct 2026 · 6 min</div>
+        </article>
       </div>
-    </main>
+      <p style="margin-top:18px;"><a href="blogs/index.html">→ all writing</a></p>
+    </section>
 
-    <footer>
-      <div class="wrap foot">
-        <span>© 2026 117h4ck0</span>
-        <span>MADE WITH CURIOSITY.</span>
+    <section class="about" id="about">
+      <div class="section-label">about</div>
+      <h2 style="margin-top:0;">Hi, I'm 117h4ck0.</h2>
+      <p>
+        I'm a security enthusiast interested in how software actually works
+        under the hood — and how it breaks. Most of my time goes into
+        vulnerability research on web applications, usually Indian government
+        and institutional portals, and reporting what I find to CERT-In or
+        the organisation directly.
+      </p>
+      <p>
+        I started this blog to write those findings up properly: what I
+        noticed, how I tested it, and what it says about the bigger picture.
+        No leaked credentials, no live targets — just the story, after the
+        fact.
+      </p>
+      <div class="socials">
+        <a href="https://github.com/lithack0" target="_blank" rel="noopener">github</a>
+        <a href="https://www.linkedin.com/in/vikas-verma-64153920b/" target="_blank" rel="noopener">linkedin</a>
+        <a href="mailto:lithack0@gmail.com">email</a>
       </div>
-    </footer>
+    </section>
 
-    <script src="assets/js/main.js"></script>
-  </body>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 117h4ck0</span>
+    <span>made with curiosity.</span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
 </html>

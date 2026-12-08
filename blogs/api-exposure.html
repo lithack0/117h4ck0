@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="A government portal exposing read, write and delete API calls with no authentication at all." />
+<meta name="author" content="117h4ck0" />
+<title>An API that never asked who I was — 117h4ck0</title>
+<link rel="stylesheet" href="../assets/css/style.css" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="../index.html"><span class="prompt">~/</span>117h4ck0</a>
+      <div class="links">
+        <a href="index.html" class="active">writing</a>
+        <a href="../notes/index.html">notes</a>
+        <a href="../index.html#about">about</a>
+        <button class="theme" id="theme" aria-label="Toggle theme">[dark]</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <a class="back-link" href="index.html">← back to writing</a>
+
+    <article class="article-content">
+      <div class="article-meta">web · 11 oct 2026 · 6 min</div>
+      <h1>An API that never asked who I was</h1>
+      <p class="lede">
+        No login, no token, no questions asked — just a working API that let
+        me read, write and delete data on a government portal.
+      </p>
+
+      <div class="note">
+        <strong>Before we start:</strong> same as always — no domain, no
+        credentials, no technical details that could point anyone to the
+        real target. This was reported to CERT-In with full details before
+        this write-up went anywhere near a browser.
+      </div>
+
+      <h2>Same reason as always</h2>
+      <p>
+        I keep coming back to government portals for one simple reason: a
+        lot of them are old, under-resourced, and quietly broken in ways
+        nobody's checked in a while. Reporting these issues — I'm past
+        twenty critical reports to CERT-In at this point — feels like the
+        most useful thing I can do with the time I spend on this. Every
+        report is one more reason for these systems to get looked at and
+        fixed properly.
+      </p>
+
+      <h2>Watching the traffic</h2>
+      <p>
+        While going through this particular portal with Burp Suite open, I
+        noticed a steady stream of API calls happening quietly in the
+        background — the kind of thing you only really see when you're
+        watching the traffic, not just clicking through pages. That was
+        enough to make me want to check whether those calls were actually
+        locked down.
+      </p>
+      <p>
+        They weren't. A lot of these endpoints ran with no authentication at
+        all — and not the harmless, read-only kind either. Reading, creating,
+        updating and deleting data were all fair game, which meant I could
+        touch the PII of officers, employees and citizens, and also create,
+        edit or delete site content like news posts, notices and circulars.
+      </p>
+
+      <h2>Putting it to the test</h2>
+
+      <h3>Reading admin data</h3>
+      <p>
+        A single API call was enough to pull back sensitive admin account
+        details — no login required.
+      </p>
+      <figure>
+        <img src="../assets/images/api/api_request.png" alt="The unauthenticated request reading admin data" />
+      </figure>
+      <figure>
+        <img src="../assets/images/api/api_response.png" alt="The server responding with admin data" />
+      </figure>
+
+      <h3>Writing to the admin panel</h3>
+      <p>
+        Same story in the other direction — I sent a write request and the
+        server went ahead and updated the admin data, again with nothing
+        checking who was asking.
+      </p>
+      <figure>
+        <img src="../assets/images/api/api_req1.png" alt="The unauthenticated request writing admin data" />
+      </figure>
+      <figure>
+        <img src="../assets/images/api/api_res1.png" alt="The server confirming the write" />
+      </figure>
+      <p>
+        Update and delete calls behaved exactly the same way. If an endpoint
+        existed, it ran — authentication just wasn't part of the equation.
+      </p>
+
+      <h2>Final thoughts</h2>
+      <p>
+        This wasn't a clever bypass or a complicated exploit chain — it was
+        an API that was simply never locked. That's often the more worrying
+        kind of bug: it doesn't take skill to find, which means it doesn't
+        take much skill to abuse either.
+      </p>
+      <p>
+        Mistakes like this go well past one compromised endpoint. On a
+        portal handling citizen and employee data, this kind of gap could
+        mean financial loss, legal exposure, or a serious breach of public
+        trust if it landed in the wrong hands before anyone noticed. Public
+        infrastructure like this deserves regular security review, proper
+        authentication on every endpoint — not just the obvious ones — and
+        ongoing monitoring, not a one-time check at launch.
+      </p>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 117h4ck0</span>
+    <span>made with curiosity.</span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

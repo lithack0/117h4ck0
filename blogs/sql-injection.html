@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="How a single quote mark exposed a SQL injection vulnerability on an Indian government portal, leading to admin access." />
+<meta name="author" content="117h4ck0" />
+<title>A single quote mark and a government admin panel — 117h4ck0</title>
+<link rel="stylesheet" href="../assets/css/style.css" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="../index.html"><span class="prompt">~/</span>117h4ck0</a>
+      <div class="links">
+        <a href="index.html" class="active">writing</a>
+        <a href="../notes/index.html">notes</a>
+        <a href="../index.html#about">about</a>
+        <button class="theme" id="theme" aria-label="Toggle theme">[dark]</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <a class="back-link" href="index.html">← back to writing</a>
+
+    <article class="article-content">
+      <div class="article-meta">web · 06 oct 2026 · 10 min</div>
+      <h1>A single quote mark and a government admin panel</h1>
+      <p class="lede">
+        A complaint-tracking page, one stray apostrophe, and a database that
+        was a lot more talkative than it should have been.
+      </p>
+
+      <div class="note">
+        <strong>Before we start:</strong> I'm not naming the website, sharing
+        its domain, or posting any credentials here. Government portals can
+        take a long time to patch even after a bug has been reported, and
+        publishing specifics before that happens just hands the bug to
+        anyone reading. I reported this to CERT-In with everything they
+        needed to investigate and fix it, well before writing this up.
+      </div>
+
+      <h2>Why I even look at government websites</h2>
+      <p>
+        I'm not doing this to cause damage or walk off with data. A lot of
+        Indian government websites are old, under-maintained, and quietly
+        carrying security issues that nobody's gotten around to fixing. I
+        figure the fastest way to get those issues noticed is to find them
+        and report them properly — so I've sent over twenty critical reports
+        to CERT-In so far. Every report is one more nudge toward these
+        portals actually getting fixed.
+      </p>
+
+      <h2>Finding somewhere to look</h2>
+      <p>
+        I started with Google dorking — using targeted search queries to
+        surface government sites with publicly exposed pages worth a second
+        look. Login pages felt like a reasonable place to start, so my first
+        dork went after exactly that:
+      </p>
+      <pre><code>inurl:login.php or inurl:login.aspx site:.in</code></pre>
+      <p>That turned up more candidates than I expected.</p>
+
+      <h2>Finding the actual bug</h2>
+      <p>
+        I picked one site from the list and went looking for SQL injection.
+        The login page itself held up fine, but while clicking around the
+        rest of the site I found a page where you could check the status of
+        a complaint by typing in its complaint ID. That's exactly the kind
+        of input field that makes me stop and look closer.
+      </p>
+      <p>
+        I tried a normal value first — just <code>1</code> — and got a
+        normal response. Then I added a single quote to the end of it, and
+        the page broke with a database error:
+      </p>
+      <pre><code>'. Incorrect syntax near '' '</code></pre>
+      <p>
+        That error is the tell. It means my input was being dropped straight
+        into a SQL query without being sanitised first. To be sure it wasn't
+        a fluke, I tried a time-based check next:
+      </p>
+      <pre><code>' AND SLEEP(5)-- -</code></pre>
+      <p>
+        The response took noticeably longer to come back, which confirmed
+        it: the query was reacting to whatever I put in the field. A
+        complaint-status lookup — about as unremarkable as a web form gets —
+        turned out to be a direct line into the site's database.
+      </p>
+
+      <h2>Finding out how far it went</h2>
+      <p>
+        Once I'd confirmed the injection, I wanted to know how much it would
+        actually expose. I pointed <code>sqlmap</code> at it and was able to
+        enumerate the database name and its tables without much trouble.
+      </p>
+      <p>
+        The <code>users</code> table was the one I cared about, and what was
+        in it was worse than I expected: an administrator's username sitting
+        right next to their password — stored in plain text.
+      </p>
+      <p>
+        That's a second problem layered on top of the first. Passwords
+        should never be stored as-is; they belong behind a proper hashing
+        algorithm with salting, so that even someone with full database
+        access can't just read them off. Here, anyone who got this far could
+        copy the credentials directly.
+      </p>
+
+      <figure>
+        <img src="../assets/images/sql/sql_request.png" alt="The injected request sent through Burp Suite" />
+      </figure>
+      <figure>
+        <img src="../assets/images/sql/sql_response.png" alt="The database responding to the injected query" />
+      </figure>
+
+      <h2>Logging in as admin</h2>
+      <p>
+        With a username and password in hand, there was one obvious thing
+        left to check: did they actually work? I entered them on the admin
+        login page, and — yes — they did. I was looking at the site's
+        administrative control panel.
+      </p>
+
+      <h2>Final thoughts</h2>
+      <p>
+        This one bug sits at the end of a chain of small failures: no input
+        sanitisation, no password hashing, and apparently no one testing the
+        complaint-status page before it shipped. On its own, SQL injection in
+        a legacy form might look minor. Chained with plaintext credentials
+        and admin access, it's a full compromise of the backend.
+      </p>
+      <p>
+        What stuck with me more than the bug itself is that it wasn't a
+        one-off. While researching this, I came across somewhere between
+        eight and ten other sites carrying similar issues. Government portals
+        hold data that millions of people depend on, which is exactly why
+        they need regular security testing, faster patching, and credentials
+        that are actually stored safely — not occasional luck in not getting
+        noticed by someone less well-intentioned than me.
+      </p>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 117h4ck0</span>
+    <span>made with curiosity.</span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
