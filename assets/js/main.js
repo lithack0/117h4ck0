@@ -1,20 +1,24 @@
+// theme is already applied by the inline snippet in <head> —
+// this just wires up the toggle button and keeps its label in sync.
 const themeBtn = document.getElementById("theme");
 
-function applyTheme(name) {
-  document.body.classList.toggle("dark", name === "dark");
-  if (themeBtn) themeBtn.textContent = name === "dark" ? "[light]" : "[dark]";
+function syncLabel() {
+  if (themeBtn) {
+    themeBtn.textContent = document.documentElement.classList.contains("dark")
+      ? "[light]"
+      : "[dark]";
+  }
 }
 
-const saved = localStorage.getItem("theme");
-const preferred =
-  saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-
-applyTheme(preferred);
+syncLabel();
 
 if (themeBtn) {
   themeBtn.addEventListener("click", () => {
-    const next = document.body.classList.contains("dark") ? "light" : "dark";
-    localStorage.setItem("theme", next);
-    applyTheme(next);
+    const goingDark = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", goingDark);
+    try {
+      localStorage.setItem("theme", goingDark ? "dark" : "light");
+    } catch (e) {}
+    syncLabel();
   });
 }

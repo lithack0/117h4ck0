@@ -10,7 +10,7 @@
   --max: 640px;
 }
 
-body.dark {
+html.dark {
   --bg: #0c0e0c;
   --text: #dcded8;
   --muted: #868a81;
@@ -27,7 +27,7 @@ html {
   color-scheme: light;
 }
 
-body.dark {
+html.dark {
   color-scheme: dark;
 }
 

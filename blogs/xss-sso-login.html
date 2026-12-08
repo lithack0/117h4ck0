@@ -1,182 +1,180 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="A reflected XSS on IIT Kharagpur's ERP SSO login page, and why a bug on a login screen is never just a normal bug."
-    />
-    <meta name="author" content="117h4ck0" />
-    <title>How I Hacked India's Oldest IIT Using XSS — 117h4ck0</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../assets/css/style.css" />
-    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <header>
-      <div class="wrap">
-        <nav>
-          <a class="logo" href="../index.html"
-            ><span class="prompt">~/</span>117h4ck0</a
-          >
-          <div class="links">
-            <a href="index.html" class="active">writing</a>
-            <a href="../notes/index.html">notes</a>
-            <a href="../index.html#about">about</a>
-            <button class="theme" id="theme" aria-label="Toggle theme">
-              [dark]
-            </button>
-          </div>
-        </nav>
+<head>
+<meta charset="utf-8" />
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem("theme") === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    } catch (e) {}
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="A reflected XSS on IIT Kharagpur's ERP SSO login page, and why a bug on a login screen is never just a normal bug." />
+<meta name="author" content="117h4ck0" />
+<title>The login page that would've logged your password too — 117h4ck0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="../index.html"><span class="prompt">~/</span>117h4ck0</a>
+      <div class="links">
+        <a href="index.html" class="active">writing</a>
+        <a href="../notes/index.html">notes</a>
+        <a href="../index.html#about">about</a>
+        <button class="theme" id="theme" aria-label="Toggle theme">[dark]</button>
       </div>
-    </header>
+    </nav>
+  </div>
+</header>
 
-    <main>
-      <div class="wrap">
-        <a class="back-link" href="index.html">← back to writing</a>
+<main>
+  <div class="wrap">
 
-        <article class="article-content">
-          <div class="article-meta">web · 28 nov 2026 · 7 min</div>
-          <h1>How I hacked India's oldest IIT using XSS</h1>
-          <p class="lede">
-            A reflected XSS on IIT Kharagpur's ERP SSO login page — and how one
-            unsanitised parameter on the one page everyone has to type their
-            password into could've compromised the whole institution.
-          </p>
+    <a class="back-link" href="index.html">← back to writing</a>
 
-          <div class="note">
-            <strong>About the details in this one:</strong> this bug is already
-            fixed, and I've received a formal acknowledgement from CERT-In for
-            the report, so for once I'm naming the real target instead of
-            keeping it vague. Everything below describes a vulnerability that no
-            longer exists on the live site.
-          </div>
+    <article class="article-content">
+      <div class="article-meta">web · 28 nov 2026 · 7 min</div>
+      <h1>The login page that would've logged your password too</h1>
+      <p class="lede">
+        A reflected XSS on IIT Kharagpur's ERP SSO login — and why a bug on
+        the one page where people type their password is never "just" a
+        normal XSS.
+      </p>
 
-          <h2>Why I even look at login pages</h2>
-          <p>
-            Out of every page on a website, the login page gets the most
-            attention from the people who built it, and it's usually the most
-            hardened. That's exactly why I like testing it anyway — if something
-            slips through there, it's rarely a small thing, because of
-            everything that page is trusted to handle safely.
-          </p>
-          <p>
-            IIT Kharagpur's ERP portal runs the login for a huge number of
-            students, faculty and staff through its SSO system, so it was an
-            obvious one to spend time on.
-          </p>
-
-          <h2>Finding the reflection</h2>
-          <p>
-            The SSO login page accepts a <code>sessionToken</code> parameter in
-            the URL:
-          </p>
-          <pre><code>https://erp.iitkgp.ac.in/SSOAdministration/login.htm?sessionToken=</code></pre>
-          <p>
-            I started poking at it the way I poke at most GET parameters —
-            dropping in a value and watching where it lands in the response.
-            This one landed straight into the HTML, untouched. No encoding, no
-            stripping, nothing standing between what I typed and what the
-            browser rendered.
-          </p>
-          <p>
-            I tried a standard HTML/script test string next, and it came back
-            exactly as sent, inside the page markup rather than as plain text.
-            That's the confirmation: whatever you put into
-            <code>sessionToken</code>, the login page was willing to execute it,
-            running on the real <code>erp.iitkgp.ac.in</code> origin.
-          </p>
-
-          <h2>Why this one is worse than it looks</h2>
-          <p>
-            A reflected XSS is usually rated somewhere in the medium range —
-            annoying, exploitable, but contained. This one is different purely
-            because of <em>where</em> it sits. It's not on some side page, a
-            search results view, or a comment box. It's on the page where people
-            type their username and password.
-          </p>
-          <p>
-            That changes the entire calculation. An attacker doesn't need to
-            steal a session cookie or chain anything complicated — they can use
-            this parameter to quietly attach a script to the login form that
-            watches what gets typed, grabs the credentials the moment the form
-            is submitted, and ships them off somewhere before the login request
-            even finishes. The victim never sees any of this. They land on the
-            real SSO page, type their real credentials into the real form, and
-            log in completely normally — the capture happens silently alongside
-            it.
-          </p>
-          <p>
-            And because the URL is genuinely <code>erp.iitkgp.ac.in</code>,
-            every usual phishing instinct — check the domain, look for the
-            padlock, hover the link — tells the victim it's safe. There's no
-            fake domain to spot, because there isn't one. A link like this
-            dropped into an email or an SMS, worded like a routine ERP notice,
-            would sail past almost anyone.
-          </p>
-          <p>
-            From there the blast radius is as wide as the user base: student
-            academic records, staff and faculty accounts, and anything else
-            sitting behind that SSO login — plus whatever other institutional
-            systems trust an IIT Kharagpur SSO session once someone's inside.
-            Depending on how the session cookies were scoped, it also opened the
-            door to hijacking an active session, not just harvesting fresh
-            logins.
-          </p>
-
-          <h2>Reporting it</h2>
-          <p>
-            I reported this as a critical-severity finding directly, laying out
-            the vulnerable endpoint, why the severity sits where it does, and
-            what a realistic attack using it would look like — all before
-            touching anything resembling a real exploit against real accounts.
-            The reflection alone was enough to prove the point; there was no
-            need to actually build and run a credential logger to make the case.
-          </p>
-
-          <h2>Final thoughts</h2>
-          <p>
-            This is the kind of bug that's easy to underestimate if you only
-            look at the vulnerability class and not the page it's sitting on.
-            "Reflected XSS" sounds routine. Reflected XSS on the one page that
-            every single user of the system has to type their password into is a
-            different conversation entirely — it's effectively a
-            state-sponsored-grade phishing kit that the institution would be
-            unknowingly hosting for free, on its own legitimate domain.
-          </p>
-          <p>
-            I'm genuinely glad this one got picked up and fixed quickly. CERT-In
-            reviewed the report and sent through a formal acknowledgement letter
-            for it, which is always a good feeling — it means the report went
-            somewhere, got read, and the fix actually landed on
-            <code>erp.iitkgp.ac.in</code> rather than sitting in a queue.
-          </p>
-          <figure>
-            <img
-              src="../assets/images/xss/ack_cert_iitk.png"
-              alt="CERT-In acknowledgement of the responsible disclosure, ref CERTIn-63615126"
-            />
-            <figcaption>
-              CERT-In's acknowledgement — Ref: CERTIn-63615126
-            </figcaption>
-          </figure>
-        </article>
+      <div class="note">
+        <strong>About the details in this one:</strong> this bug is already
+        fixed, and I've received a formal acknowledgement from CERT-In for
+        the report, so for once I'm naming the real target instead of
+        keeping it vague. Everything below describes a vulnerability that
+        no longer exists on the live site.
       </div>
-    </main>
 
-    <footer>
-      <div class="wrap foot">
-        <span>© 2026 117h4ck0</span>
-        <span>made with curiosity.</span>
-      </div>
-    </footer>
+      <h2>Why I even look at login pages</h2>
+      <p>
+        Out of every page on a website, the login page gets the most
+        attention from the people who built it, and it's usually the most
+        hardened. That's exactly why I like testing it anyway — if something
+        slips through there, it's rarely a small thing, because of
+        everything that page is trusted to handle safely.
+      </p>
+      <p>
+        IIT Kharagpur's ERP portal runs the login for a huge number of
+        students, faculty and staff through its SSO system, so it was an
+        obvious one to spend time on.
+      </p>
 
-    <script src="../assets/js/main.js"></script>
-  </body>
+      <h2>Finding the reflection</h2>
+      <p>
+        The SSO login page accepts a <code>sessionToken</code> parameter in
+        the URL:
+      </p>
+      <pre><code>https://erp.iitkgp.ac.in/SSOAdministration/login.htm?sessionToken=</code></pre>
+      <p>
+        I started poking at it the way I poke at most GET parameters —
+        dropping in a value and watching where it lands in the response.
+        This one landed straight into the HTML, untouched. No encoding, no
+        stripping, nothing standing between what I typed and what the
+        browser rendered.
+      </p>
+      <p>
+        I tried a standard HTML/script test string next, and it came back
+        exactly as sent, inside the page markup rather than as plain text.
+        That's the confirmation: whatever you put into <code>sessionToken</code>,
+        the login page was willing to execute it, running on the real
+        <code>erp.iitkgp.ac.in</code> origin.
+      </p>
+
+      <h2>Why this one is worse than it looks</h2>
+      <p>
+        A reflected XSS is usually rated somewhere in the medium range —
+        annoying, exploitable, but contained. This one is different purely
+        because of <em>where</em> it sits. It's not on some side page,
+        a search results view, or a comment box. It's on the page where
+        people type their username and password.
+      </p>
+      <p>
+        That changes the entire calculation. An attacker doesn't need to
+        steal a session cookie or chain anything complicated — they can use
+        this parameter to quietly attach a script to the login form that
+        watches what gets typed, grabs the credentials the moment the form
+        is submitted, and ships them off somewhere before the login request
+        even finishes. The victim never sees any of this. They land on the
+        real SSO page, type their real credentials into the real form, and
+        log in completely normally — the capture happens silently alongside
+        it.
+      </p>
+      <p>
+        And because the URL is genuinely <code>erp.iitkgp.ac.in</code>, every
+        usual phishing instinct — check the domain, look for the padlock,
+        hover the link — tells the victim it's safe. There's no fake domain
+        to spot, because there isn't one. A link like this dropped into an
+        email or an SMS, worded like a routine ERP notice, would sail past
+        almost anyone.
+      </p>
+      <p>
+        From there the blast radius is as wide as the user base: student
+        academic records, staff and faculty accounts, and anything else
+        sitting behind that SSO login — plus whatever other institutional
+        systems trust an IIT Kharagpur SSO session once someone's inside.
+        Depending on how the session cookies were scoped, it also opened the
+        door to hijacking an active session, not just harvesting fresh
+        logins.
+      </p>
+
+      <h2>Reporting it</h2>
+      <p>
+        I reported this as a critical-severity finding directly, laying out
+        the vulnerable endpoint, why the severity sits where it does, and
+        what a realistic attack using it would look like — all before
+        touching anything resembling a real exploit against real accounts.
+        The reflection alone was enough to prove the point; there was no
+        need to actually build and run a credential logger to make the case.
+      </p>
+
+      <h2>Final thoughts</h2>
+      <p>
+        This is the kind of bug that's easy to underestimate if you only
+        look at the vulnerability class and not the page it's sitting on.
+        "Reflected XSS" sounds routine. Reflected XSS on the one page that
+        every single user of the system has to type their password into is
+        a different conversation entirely — it's effectively a
+        state-sponsored-grade phishing kit that the institution would be
+        unknowingly hosting for free, on its own legitimate domain.
+      </p>
+      <p>
+        I'm genuinely glad this one got picked up and fixed quickly. CERT-In
+        reviewed the report and sent through a formal acknowledgement
+        letter for it, which is always a good feeling — it means the report
+        went somewhere, got read, and the fix actually landed on
+        <code>erp.iitkgp.ac.in</code> rather than sitting in a queue.
+      </p>
+
+      <figure>
+        <img src="../assets/images/xss/ack_cert_iitk.png" alt="CERT-In acknowledgement of the responsible disclosure, ref CERTIn-63615126" />
+        <figcaption>CERT-In's acknowledgement — Ref: CERTIn-63615126</figcaption>
+      </figure>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 117h4ck0</span>
+    <span>made with curiosity.</span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
 </html>

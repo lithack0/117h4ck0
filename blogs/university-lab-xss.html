@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem("theme") === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    } catch (e) {}
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="How an XSS vulnerability in my university's own coding practice lab let me quietly steal session cookies just by sharing a preview link." />
+<meta name="author" content="117h4ck0" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<title>How I Hacked My University's Own Coding Lab — 117h4ck0</title>
+<link rel="stylesheet" href="../assets/css/style.css" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="../index.html"><span class="prompt">~/</span>117h4ck0</a>
+      <div class="links">
+        <a href="index.html" class="active">writing</a>
+        <a href="../notes/index.html">notes</a>
+        <a href="../index.html#about">about</a>
+        <button class="theme" id="theme" aria-label="Toggle theme">[dark]</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <a class="back-link" href="index.html">← back to writing</a>
+
+    <article class="article-content">
+      <div class="article-meta">web · 04 dec 2026 · 7 min</div>
+      <h1>How I hacked my university's own coding lab</h1>
+      <p class="lede">
+        No stolen passwords, no fancy exploit chain — just a "preview"
+        button my own university built, a missing cookie flag, and a link
+        I could've handed to any classmate.
+      </p>
+
+      <div class="note">
+        <strong>Before anything else:</strong> this bug is already fixed,
+        and I've received a formal acknowledgement from CERT-In for
+        reporting it. The lab platform is my own university's — U-Next —
+        which is why I'm comfortable naming it here. I'm not including the
+        exact session links, enrollment IDs, or any working exfiltration
+        code, even though the issue is patched. No point leaving a copy-paste
+        recipe lying around for whoever finds a similar bug next.
+      </div>
+
+      <h2>The lab I was actually supposed to be using</h2>
+      <p>
+        My university runs its practical coding courses through U-Next, a
+        learning platform at <code>labs.u-next.com</code> that gives
+        students a sandbox for practising HTML, CSS, JavaScript, Python and
+        Java right in the browser. For the web stuff, it works exactly how
+        you'd expect: you write your HTML/CSS/JS in an editor, hit preview,
+        and the platform spins up a page that renders your code and shows
+        you the output.
+      </p>
+      <p>
+        I was there to do an assignment. I ended up finding something else
+        instead.
+      </p>
+
+      <h2>Where this goes wrong</h2>
+      <p>
+        A "preview my code" feature is, functionally, a system that will
+        happily render whatever HTML and JavaScript you hand it and serve it
+        back to you on the platform's own domain. That's fine when it's
+        sandboxed properly. The question I wanted answered was: is it
+        actually sandboxed, or is that preview page sharing anything with
+        the rest of the site — like, say, the session cookies that keep you
+        logged in?
+      </p>
+      <p>
+        So instead of writing an assignment, I wrote a small script in the
+        preview editor to check one thing: could code running inside that
+        preview page read the cookies set for the domain? It could. The
+        session cookies on the platform weren't marked
+        <code>HttpOnly</code>, which is the one flag whose entire job is to
+        stop exactly this — to make sure JavaScript running on a page can
+        never touch cookies that are meant to stay between the browser and
+        the server.
+      </p>
+      <p>
+        Without that flag, any script running on the page can read
+        <code>document.cookie</code> like it's any other string. And this
+        was running inside a page that belonged to the platform's own
+        domain — not sandboxed off into a separate origin the way a
+        well-built code-preview feature should be.
+      </p>
+
+      <h2>Turning "I can read it" into "I can take it"</h2>
+      <p>
+        Reading your own cookies in your own browser isn't a vulnerability
+        by itself — I already have my own cookies. The actual bug is what
+        happens once you realise the preview page is just a URL, and URLs
+        can be shared.
+      </p>
+      <p>
+        I set up a small endpoint of my own to receive data — a webhook,
+        nothing elaborate — and adjusted the script in my preview so that,
+        the moment the page loaded, it would quietly grab whatever cookies
+        it could read and forward them to that endpoint in the background.
+        No popup, no visible change to the page, nothing that would tip off
+        whoever opened it.
+      </p>
+      <p>
+        That preview page already lived at a shareable URL on
+        <code>labs.u-next.com</code>. So the full chain was just: write the
+        script once, copy the preview link, and send it to someone. If a
+        logged-in student or anyone else with an active session on the
+        platform opened that link, their session cookie would land in my
+        webhook before they'd even finished looking at the blank preview
+        page. No credentials typed, no suspicious download, nothing that
+        looked like an attack from the outside — just a link to what
+        genuinely was the university's own coding lab.
+      </p>
+
+      <h2>Why this matters more than it sounds</h2>
+      <p>
+        On paper this is "missing <code>HttpOnly</code> flag plus
+        reflected/stored script execution in a preview feature" — which
+        reads like a fairly ordinary finding. In practice, it meant anyone's
+        active session on the platform could be lifted just by getting them
+        to click one link that pointed at a domain they already trusted and
+        already used every week for coursework. No phishing page to design,
+        no fake login screen, no domain to disguise — the real platform was
+        doing all of that credibility work for me.
+      </p>
+      <p>
+        And because it's a shared learning platform used across an entire
+        university's student body — not to mention however many other
+        institutions run their labs through the same provider — the actual
+        reach of something like this isn't "one account." It's every
+        session active on the platform at the time a link like that gets
+        clicked.
+      </p>
+
+      <h2>Reporting it</h2>
+      <p>
+        I reported this straight to CERT-In rather than sitting on it or
+        poking at it further — there was no need to actually exfiltrate
+        anyone's real session to prove the point, the missing
+        <code>HttpOnly</code> flag and a working proof-of-concept against my
+        own account were more than enough. It got picked up, fixed, and I
+        received a formal acknowledgement letter for the report not long
+        after.
+      </p>
+
+      <h2>Final thoughts</h2>
+      <p>
+        This one's a good reminder that the most dangerous bugs aren't
+        always the exotic ones. A missing cookie flag is about as basic as
+        web security gets — it's a single attribute in a response header.
+        But stack it under a feature that renders arbitrary user code on
+        the platform's own domain, and that one missing flag turns into
+        full session theft, delivered through nothing more suspicious than
+        a link to a page the platform built for students to use.
+      </p>
+      <p>
+        Educational platforms that let students run live code deserve the
+        same scrutiny as any other application handling real sessions —
+        arguably more, since the whole point of the feature is to execute
+        whatever code a user throws at it. Glad this one's closed now.
+      </p>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 117h4ck0</span>
+    <span>made with curiosity.</span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
