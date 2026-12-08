@@ -1,78 +1,105 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="All 117h4ck0 writing on cybersecurity and security research." />
-<title>Writing — 117h4ck0</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../assets/css/style.css" />
-<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-</head>
-<body>
-
-<header>
-  <div class="wrap">
-    <nav>
-      <a class="logo" href="../index.html"><span class="prompt">~/</span>117h4ck0</a>
-      <div class="links">
-        <a href="index.html" class="active">writing</a>
-        <a href="../notes/index.html">notes</a>
-        <a href="../index.html#about">about</a>
-        <button class="theme" id="theme" aria-label="Toggle theme">[dark]</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="All 117h4ck0 writing on cybersecurity and security research."
+    />
+    <title>Writing — 117h4ck0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <nav>
+          <a class="logo" href="../index.html"
+            ><span class="prompt">~/</span>117h4ck0</a
+          >
+          <div class="links">
+            <a href="index.html" class="active">writing</a>
+            <a href="../notes/index.html">notes</a>
+            <a href="../index.html#about">about</a>
+            <button class="theme" id="theme" aria-label="Toggle theme">
+              [dark]
+            </button>
+          </div>
+        </nav>
       </div>
-    </nav>
-  </div>
-</header>
+    </header>
 
-<main>
-  <div class="wrap">
+    <main>
+      <div class="wrap">
+        <section class="hero">
+          <div class="kicker mono">the archive</div>
+          <h1>All my writing.</h1>
+          <p>
+            Write-ups on vulnerabilities I've found and reported, told the way
+            I'd explain them to a friend.
+          </p>
+        </section>
 
-    <section class="hero">
-      <div class="kicker mono">the archive</div>
-      <h1>All my writing.</h1>
-      <p>Write-ups on vulnerabilities I've found and reported, told the way I'd explain them to a friend.</p>
-    </section>
-
-    <section>
-      <div class="section-label">3 articles</div>
-      <div class="post-list">
-        <article class="post">
-          <div class="post-main">
-            <a href="xss-sso-login.html">The login page that would've logged your password too</a>
-            <p class="post-desc">A reflected XSS on IIT Kharagpur's ERP SSO login page — real target, real fix, real CERT-In acknowledgement.</p>
+        <section>
+          <div class="section-label">3 articles</div>
+          <div class="post-list">
+            <article class="post">
+              <div class="post-main">
+                <a href="xss-sso-login.html"
+                  >How I hacked India's oldest IIT using XSS</a
+                >
+                <p class="post-desc">
+                  A reflected XSS on IIT Kharagpur's ERP SSO login page — real
+                  target, real fix, real CERT-In acknowledgement.
+                </p>
+              </div>
+              <div class="post-meta">28 Nov 2026 · 7 min</div>
+            </article>
+            <article class="post">
+              <div class="post-main">
+                <a href="sql-injection.html"
+                  >A single quote mark and a government admin panel</a
+                >
+                <p class="post-desc">
+                  An old, boring bug — SQL injection — turned up on a live
+                  Indian government site and handed over admin credentials in
+                  plain text.
+                </p>
+              </div>
+              <div class="post-meta">06 Oct 2026 · 10 min</div>
+            </article>
+            <article class="post">
+              <div class="post-main">
+                <a href="api-exposure.html"
+                  >An API that never asked who I was</a
+                >
+                <p class="post-desc">
+                  Another government portal, another basic mistake — API
+                  endpoints that read, wrote and deleted data with zero
+                  authentication.
+                </p>
+              </div>
+              <div class="post-meta">11 Oct 2026 · 6 min</div>
+            </article>
           </div>
-          <div class="post-meta">28 Nov 2026 · 7 min</div>
-        </article>
-        <article class="post">
-          <div class="post-main">
-            <a href="sql-injection.html">A single quote mark and a government admin panel</a>
-            <p class="post-desc">An old, boring bug — SQL injection — turned up on a live Indian government site and handed over admin credentials in plain text.</p>
-          </div>
-          <div class="post-meta">06 Oct 2026 · 10 min</div>
-        </article>
-        <article class="post">
-          <div class="post-main">
-            <a href="api-exposure.html">An API that never asked who I was</a>
-            <p class="post-desc">Another government portal, another basic mistake — API endpoints that read, wrote and deleted data with zero authentication.</p>
-          </div>
-          <div class="post-meta">11 Oct 2026 · 6 min</div>
-        </article>
+        </section>
       </div>
-    </section>
+    </main>
 
-  </div>
-</main>
+    <footer>
+      <div class="wrap foot">
+        <span>© 2026 117h4ck0</span>
+        <span><a href="../index.html">back home</a></span>
+      </div>
+    </footer>
 
-<footer>
-  <div class="wrap foot">
-    <span>© 2026 117h4ck0</span>
-    <span><a href="../index.html">back home</a></span>
-  </div>
-</footer>
-
-<script src="../assets/js/main.js"></script>
-</body>
+    <script src="../assets/js/main.js"></script>
+  </body>
 </html>
